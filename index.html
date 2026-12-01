@@ -360,6 +360,28 @@
   a,button,[onclick],.mode,.chip,.tile,select,input[type=file],::file-selector-button{cursor:var(--cur-p,pointer)}
   input:not([type=file]):not([type=checkbox]),textarea{cursor:text}
   button:disabled{cursor:var(--cur,not-allowed)}
+
+  /* ===== Посты ===== */
+  .pthumbs{display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 .8rem}
+  .pth{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
+  .pth img{width:100%;height:100%;object-fit:cover;display:block}
+  .pth button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:14px;line-height:1;padding:0;cursor:pointer}
+  .prow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .prow .grow{flex:1}
+  .post .phead{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+  .post .phead .grow{flex:1;min-width:0}
+  .post .phead b{margin-right:.4rem}
+  .pbody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+  .pimgs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.9rem}
+  .pimgs.n1{grid-template-columns:1fr}
+  .pimgs img{width:100%;height:100%;max-height:420px;object-fit:cover;border-radius:12px;display:block;cursor:zoom-in;background:rgba(0,0,0,.15)}
+  .pimgs.n1 img{max-height:560px;object-fit:contain}
+  .pimgs.n3 img:first-child{grid-column:1/-1}
+  @media(max-width:839px){
+    nav{padding:0 .25rem}
+    nav button{min-width:0;flex:1 1 0;font-size:.58rem;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    nav .pill{width:46px}
+  }
 </style>
 </head>
 <body>
@@ -403,6 +425,7 @@ const IC = {
   close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   wheel:'M12 2a10 10 0 100 20 10 10 0 000-20zM13 4.06A8 8 0 0119.94 11H13V4.06zM11 4.06V11H4.06A8 8 0 0111 4.06zM4.06 13H11v6.94A8 8 0 014.06 13zM13 19.94V13h6.94A8 8 0 0113 19.94z',
+  posts:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
   logout:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z'
 };
 const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path ${n==='wheel'?'fill-rule="evenodd" ':''}d="${IC[n]}"/></svg>`;
@@ -499,6 +522,7 @@ const T = {
       wList:'Режимы в колесе',wHint:'Нажми на режим, чтобы убрать его из колеса или вернуть обратно',wElim:'Выбывание: выпавший режим уходит из колеса',wRestore:'Вернуть все',wRemoveWin:'Убрать из колеса',wAllOff:'Все режимы убраны из колеса — верни их ниже',
       frames:'Рамки режимов',frameNone:'Без рамки',frameN:['Шпиль','Ромб','Арка','Щит','Знамя'],emblem:'Значок-украшение для этой рамки',embAuto:'Авто',embNone:'Нет',embNote:'Значок запоминается отдельно для каждой рамки. «Авто» — у каждого режима свой значок. Цвета значков меняются вместе с оформлением.',
       modeEmb:'Значки для рамок (для каждой рамки свой)',embDef:'Как в настройках',
+      posts:'Посты',postsTitle:'Новый пост',postPh:'О чём хочешь рассказать?',postAddImg:'Картинки',postPublish:'Опубликовать',postEmpty:'Пока нет ни одного поста. Напиши первый!',postDelAsk:'Удалить этот пост?',postGuest:'Гости могут только читать посты. Войди в аккаунт, чтобы писать.',postEmptyErr:'Напиши текст или добавь картинку.',postImgMax:'Не больше 4 картинок в посте.',postPosted:'Пост опубликован',postDeleted:'Пост удалён',postsErr:'Не удалось загрузить посты',postsHelp:'В Supabase → SQL Editor выполни файл posts.sql (создаёт таблицу постов), затем обнови страницу.',postsFeed:'Лента',
       grantHelp:'Не хватает прав у таблиц. В Supabase → SQL Editor выполни: grant usage on schema public to anon, authenticated; grant select on public.profiles, public.site_settings, public.modes to anon, authenticated; grant update on public.profiles, public.site_settings to authenticated; grant insert, update, delete on public.modes to authenticated;',
       dbErr:'Ошибка базы данных',dbHelp:'Проверь, что в Supabase выполнен SQL-скрипт setup.sql (SQL Editor → Run).',
       loading:'Загрузка…', setupTitle:'Нужно подключить базу данных',
@@ -550,6 +574,7 @@ const T = {
       wList:'Modes on the wheel',wHint:'Tap a mode to remove it from the wheel or put it back',wElim:'Elimination: the winner leaves the wheel',wRestore:'Restore all',wRemoveWin:'Remove from wheel',wAllOff:'All modes are removed from the wheel — restore them below',
       frames:'Mode frames',frameNone:'No frame',frameN:['Spire','Diamond','Arch','Shield','Banner'],emblem:'Ornament for this frame',embAuto:'Auto',embNone:'None',embNote:'The ornament is remembered separately for each frame. “Auto” gives every mode its own. Colors follow the theme.',
       modeEmb:'Ornaments for frames (separate for each frame)',embDef:'Use my setting',
+      posts:'Posts',postsTitle:'New post',postPh:'What do you want to share?',postAddImg:'Images',postPublish:'Publish',postEmpty:'No posts yet. Write the first one!',postDelAsk:'Delete this post?',postGuest:'Guests can only read posts. Sign in to write.',postEmptyErr:'Write something or add a picture.',postImgMax:'Up to 4 images per post.',postPosted:'Post published',postDeleted:'Post deleted',postsErr:'Could not load posts',postsHelp:'In Supabase → SQL Editor run the posts.sql file (creates the posts table), then reload the page.',postsFeed:'Feed',
       grantHelp:'The tables lack privileges. In Supabase → SQL Editor run: grant usage on schema public to anon, authenticated; grant select on public.profiles, public.site_settings, public.modes to anon, authenticated; grant update on public.profiles, public.site_settings to authenticated; grant insert, update, delete on public.modes to authenticated;',
       dbErr:'Database error',dbHelp:'Make sure setup.sql was run in Supabase (SQL Editor → Run).',
       loading:'Loading…', setupTitle:'Database needs to be connected',
@@ -651,11 +676,12 @@ async function fetchMyProfile(){
 }
 async function loadAll(){
   dbError = '';
-  await Promise.all([fetchSiteSettings(), fetchModes(), fetchUsersList(), fetchMyProfile()]);
+  await Promise.all([fetchSiteSettings(), fetchModes(), fetchUsersList(), fetchMyProfile(), fetchPosts()]);
 }
 function subscribeRealtime(){
   sb.channel('inkli-sync')
     .on('postgres_changes', {event:'*', schema:'public', table:'modes'}, async () => { await fetchModes(); render(); })
+    .on('postgres_changes', {event:'*', schema:'public', table:'posts'}, async () => { await fetchPosts(); if(view.name==='posts') render(); })
     .on('postgres_changes', {event:'*', schema:'public', table:'site_settings'}, async () => { await fetchSiteSettings(); render(); })
     .on('postgres_changes', {event:'*', schema:'public', table:'profiles'}, async () => {
       await fetchUsersList();
@@ -680,7 +706,7 @@ function renderHeader(){
 function renderNav(){
   const host = document.getElementById('navHost');
   if(!me){ host.innerHTML = ''; return; }
-  const items = [['home','home',t('home')],['pick','wheel',t('pick')]];
+  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')]];
   if(!me.guest) items.push(['profile','person',t('profile')]);
   items.push(['settings','settings',t('settings')]);
   if(isStaff(me)) items.push(['admin','shield',t('admin')]);
@@ -717,6 +743,7 @@ function render(){
   let body;
   if(view.name==='admin' && isStaff(me)) body = adminView();
   else if(view.name==='pick') body = pickView();
+  else if(view.name==='posts') body = postsView();
   else if(view.name==='profile') body = profileView();
   else if(view.name==='settings') body = settingsView();
   else if(view.name==='mode') body = modeView();
@@ -743,6 +770,68 @@ function authView(){
     <p class="muted" style="margin:1rem 0 0">${reg?t('haveacc'):t('noacc')}
       <a href="#" style="color:var(--ti);font-weight:700" onclick="authMode='${reg?'login':'register'}';render();return false">${reg?t('login'):t('register')}</a></p>`,
     'max-width:440px;margin:2.5rem auto');
+}
+
+/* ---------- Посты ---------- */
+let postsList = [], postsErr = '';
+let postDraft = {body:'', images:[]}, postBusy = false;
+const POST_MAX_IMG = 4;
+function rowToPost(r){ return {id:r.id, authorId:r.author_id, author:r.author||'', body:r.body||'', images:(Array.isArray(r.images)?r.images:[]).filter(x=>img(x)), created:r.created}; }
+async function fetchPosts(){
+  const {data, error} = await sb.from('posts').select('*').order('created', {ascending:false}).limit(100);
+  if(error){ postsErr = error.message; postsList = []; return; }
+  postsErr = ''; postsList = (data||[]).map(rowToPost);
+}
+const canPost = () => !!(me && !me.guest);
+const canDelPost = p => !!(me && !me.guest && (isAdmin(me) || p.authorId === me.id));
+function postsView(){
+  const err = postsErr ? win('heath', `<h2 class="hd">${t('postsErr')}</h2><p>${esc(postsErr)}</p><p class="muted">${t('postsHelp')}</p>`) : '';
+  const comp = canPost() ? win('willow', `<h2 class="hd">${t('postsTitle')}</h2>
+    <textarea maxlength="2000" placeholder="${esc(t('postPh'))}" oninput="postDraft.body=this.value">${esc(postDraft.body)}</textarea>
+    ${postDraft.images.length ? `<div class="pthumbs">${postDraft.images.map((s,i)=>`<div class="pth"><img src="${s}" alt=""><button type="button" onclick="postImgDel(${i})" aria-label="x">×</button></div>`).join('')}</div>` : ''}
+    <div class="prow">
+      <label class="btn outline sm">${ic('add')}${esc(t('postAddImg'))}<input type="file" accept="image/*" multiple style="display:none" onchange="postImgAdd(this)"></label>
+      <span class="grow"></span>
+      <button class="btn" onclick="publishPost()" ${postBusy?'disabled':''}>${esc(t('postPublish'))}</button>
+    </div>`) : win('night', `<p style="margin:0">${esc(t('postGuest'))}</p>`);
+  const feed = postsList.map((p, n) => {
+    const u = usersList.find(x => x.id === p.authorId) || {name:p.author||'?', role:'user', avatar:'', displayName:''};
+    const when = new Date(p.created).toLocaleString(lang==='ru'?'ru-RU':'en-GB', {dateStyle:'medium', timeStyle:'short'});
+    return win(VARIANTS[n % VARIANTS.length], `<div class="post">
+      <div class="phead">${avatarHtml(u)}<div class="grow"><b>${esc(shown(u))}</b>${badge(u.role)}<div class="muted">${esc(when)}</div></div>
+        ${canDelPost(p) ? `<button class="btn sm outline" onclick="delPost('${esc(p.id)}')">${ic('del')}</button>` : ''}</div>
+      ${p.body ? `<div class="pbody">${esc(p.body)}</div>` : ''}
+      ${p.images.length ? `<div class="pimgs n${Math.min(p.images.length,4)}">${p.images.map(s=>`<img src="${s}" alt="" loading="lazy" onclick="openImg(this.src)">`).join('')}</div>` : ''}
+    </div>`);
+  }).join('');
+  return err + comp + (postsList.length ? feed : (postsErr ? '' : `<p class="muted" style="text-align:center">${esc(t('postEmpty'))}</p>`));
+}
+async function postImgAdd(inp){
+  const files = [...inp.files];
+  for(const f of files){
+    if(postDraft.images.length >= POST_MAX_IMG){ flash = {type:'err', text:t('postImgMax')}; break; }
+    try{ postDraft.images.push(await readImage(f, 1100)); } catch { flash = {type:'err', text:t('imgErr')}; }
+  }
+  render();
+}
+function postImgDel(i){ postDraft.images.splice(i,1); render(); }
+async function publishPost(){
+  if(!canPost() || postBusy) return;
+  const body = postDraft.body.trim();
+  if(!body && !postDraft.images.length){ flash = {type:'err', text:t('postEmptyErr')}; render(); return; }
+  postBusy = true; render();
+  const {error} = await sb.from('posts').insert({author_id: me.id, author: me.name, body, images: postDraft.images});
+  postBusy = false;
+  if(error){ flash = {type:'err', text:error.message}; render(); return; }
+  postDraft = {body:'', images:[]};
+  await fetchPosts();
+  flash = {type:'ok', text:t('postPosted')}; render();
+}
+async function delPost(id){
+  if(!confirm(t('postDelAsk'))) return;
+  const {error} = await sb.from('posts').delete().eq('id', id);
+  if(error){ flash = {type:'err', text:error.message}; render(); return; }
+  await fetchPosts(); flash = {type:'ok', text:t('postDeleted')}; render();
 }
 
 /* ---------- Главная: список режимов ---------- */
@@ -1693,6 +1782,21 @@ document.getElementById('logoutBtn').onclick = logout;
     idleLimit: 3,        // сколько раз подряд поболтает сама, потом уснёт
   };
   const LINES = {
+ "posts": [
+  {"e":"peek","ru":"О, лента постов! Что нового?","en":"Ooh, the post feed! What’s new?"},
+  {"e":"peace","ru":"Почитаем, что пишут люди.","en":"Let’s see what people are writing."},
+  {"e":"heart","ru":"Здесь можно похвастаться чем-нибудь. Или просто поболтать.","en":"Show off something here. Or just chat."},
+  {"e":"shades","ru":"Посты — это стильно. Напишешь что-нибудь?","en":"Posts are stylish. Wanna write one?"}
+ ],
+ "posted": [
+  {"e":"heart","ru":"Пост опубликован! Все увидят.","en":"Post published! Everyone will see it."},
+  {"e":"shades","ru":"Красиво написал(а). Лайк от меня.","en":"Nicely written. Like from me."},
+  {"e":"peace","ru":"Готово! Теперь ждём реакции.","en":"Done! Now we wait for reactions."}
+ ],
+ "post_deleted": [
+  {"e":"peek","ru":"Был пост — и нет поста. Я ничего не видела.","en":"There was a post, now there isn’t. I saw nothing."},
+  {"e":"peace","ru":"Удалила. Чисто.","en":"Deleted. Clean."}
+ ],
  "hello": [
   {
    "e": "peace",
@@ -2072,7 +2176,7 @@ document.getElementById('logoutBtn').onclick = logout;
   // переходы по страницам
   hook('go', (a) => {
     const v = a[0];
-    const map = { home:'home', pick:'pick', settings:'settings', profile:'profile', admin:'admin' };
+    const map = { home:'home', pick:'pick', posts:'posts', settings:'settings', profile:'profile', admin:'admin' };
     if (map[v]) say(map[v], { gap: CFG.navGap });
   });
   hook('openMode', () => say('mode', { gap: CFG.navGap }));
@@ -2114,6 +2218,11 @@ document.getElementById('logoutBtn').onclick = logout;
     fn: (a, had) => { try { if (had && !modesList.some(x => x.id === a[0])) say('deleted'); } catch {} },
   });
 
+  hook('publishPost', () => { try { if (postDraft.body === '' && !postDraft.images.length) say('posted'); } catch {} });
+  hook('delPost', {
+    before: (a) => { try { return postsList.some(x => x.id === a[0]); } catch { return false; } },
+    fn: (a, had) => { try { if (had && !postsList.some(x => x.id === a[0])) say('post_deleted'); } catch {} },
+  });
   // ── приветствие при загрузке ────────────────────────────
   function whenVisible(fn) {
     if (document.visibilityState === 'visible') return fn();
