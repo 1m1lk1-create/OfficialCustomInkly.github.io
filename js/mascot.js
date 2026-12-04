@@ -8,6 +8,17 @@
     idleLimit: 3,        // сколько раз подряд поболтает сама, потом уснёт
   };
   const LINES = {
+ "refs": [
+  {"e":"peek","ru":"Не знаешь, что рисовать? Сейчас придумаем.","en":"No idea what to draw? Let’s fix that."},
+  {"e":"shades","ru":"Поза, персонаж, палитра — всё из коробки.","en":"Pose, character, palette, all in one box."},
+  {"e":"peace","ru":"Референсы — это не списывание, это вдохновение.","en":"References aren’t cheating, they’re inspiration."}
+ ],
+ "refs_roll": [
+  {"e":"heart","ru":"О, а вот это интересно! Рисуй давай.","en":"Ooh, that’s interesting! Go draw it."},
+  {"e":"shades","ru":"Звучит как отличный набросок.","en":"Sounds like a great sketch."},
+  {"e":"peek","ru":"Не нравится? Крути ещё, я не обижусь.","en":"Don’t like it? Roll again, I won’t mind."},
+  {"e":"peace","ru":"Главное — начать. Дальше рука сама.","en":"Just start. Your hand will follow."}
+ ],
  "posts": [
   {"e":"peek","ru":"О, лента постов! Что нового?","en":"Ooh, the post feed! What’s new?"},
   {"e":"peace","ru":"Почитаем, что пишут люди.","en":"Let’s see what people are writing."},
@@ -404,10 +415,11 @@
   // переходы по страницам
   hook('go', (a) => {
     const v = a[0];
-    const map = { home:'home', pick:'pick', posts:'posts', settings:'settings', profile:'profile', admin:'admin' };
+    const map = { home:'home', pick:'pick', posts:'posts', refs:'refs', settings:'settings', profile:'profile', admin:'admin' };
     if (map[v]) say(map[v], { gap: CFG.navGap });
   });
   hook('openMode', () => say('mode', { gap: CFG.navGap }));
+  window.addEventListener('inkli:say', e => say(e.detail, { gap: 800 }));
 
   // выбор режима «крутилки»
   hook('setPick', (a) => { if (typeof pickMode !== 'undefined' && pickMode === a[0]) say('pm_' + a[0], { gap: 400 }); });

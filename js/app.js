@@ -12,6 +12,7 @@ const IC = {
   close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   wheel:'M12 2a10 10 0 100 20 10 10 0 000-20zM13 4.06A8 8 0 0119.94 11H13V4.06zM11 4.06V11H4.06A8 8 0 0111 4.06zM4.06 13H11v6.94A8 8 0 014.06 13zM13 19.94V13h6.94A8 8 0 0113 19.94z',
+  refs:'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
   posts:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
   logout:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z'
 };
@@ -198,7 +199,7 @@ function renderHeader(){
 function renderNav(){
   const host = document.getElementById('navHost');
   if(!me){ host.innerHTML = ''; return; }
-  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')]];
+  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')],['refs','refs',t('refs')]];
   if(!me.guest) items.push(['profile','person',t('profile')]);
   items.push(['settings','settings',t('settings')]);
   if(isStaff(me)) items.push(['admin','shield',t('admin')]);
@@ -236,6 +237,10 @@ function render(){
   let body;
   if(view.name==='admin' && isStaff(me)) body = adminView();
   else if(view.name==='pick') body = pickView();
+  else if(view.name==='refs'){
+    if(window.refsView) body = refsView();
+    else { loadRefs().then(() => { if(view.name==='refs') render(); }).catch(() => {}); body = `<div class="boot"><img class="boot-face" src="assets/mascot/faces/${window.BOOT_FACE || 'peace'}.webp" alt=""></div>`; }
+  }
   else if(view.name==='posts'){
     if(!postsLoaded && !postsLoading){ postsLoading = true; fetchPosts().finally(() => { postsLoading = false; if(view.name==='posts') render(); }); }
     body = postsView();
@@ -269,6 +274,9 @@ function authView(){
 }
 
 /* ---------- Посты ---------- */
+let refsMode = '', refsLoadP = null;
+function loadRefs(){ return refsLoadP || (refsLoadP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'js/refs.js'; s.onload = res; s.onerror = () => { refsLoadP = null; rej(); }; document.head.appendChild(s); })); }
+function refsFor(id){ refsMode = id; go('refs'); }
 let postsList = [], postsErr = '', postsLoaded = false, postsLoading = false, postsLimit = 20;
 let postDraft = {body:'', images:[]}, postBusy = false;
 const POST_MAX_IMG = 4;
@@ -392,6 +400,7 @@ function modeView(){
       <button class="ib" onclick="go('home')" title="${esc(t('back'))}">${ic('back')}</button>
       <div class="grow"><h2 class="hd" style="margin:0">${esc(m.title)}</h2></div>
       ${stBadge(m.status)}
+      ${m.status==='approved' ? `<button class="btn sm outline" onclick="refsFor('${m.id}')">${ic('refs','s')}${t('refsBtn')}</button>` : ''}
       ${canEdit(m) ? `<button class="btn sm" onclick="editMode('${m.id}')">${ic('edit','s')}${t('edit')}</button>` : ''}</div>`);
   const descHtml = `<div class="desc ${m.desc?'':'muted'}">${m.desc ? esc(m.desc) : t('noDesc')}</div>
       ${m.author ? `<p class="muted" style="margin:1rem 0 0">${t('author')}: ${esc(m.author)}</p>` : ''}`;
