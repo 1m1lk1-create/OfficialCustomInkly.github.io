@@ -201,7 +201,7 @@ function renderHeader(){
 function renderNav(){
   const host = document.getElementById('navHost');
   if(!me){ host.innerHTML = ''; return; }
-  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')],['refs','refs',t('refs')]];
+  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')],['refs','refs',t('refs')],['inkly','refs','Inkly']];
   if(!me.guest) items.push(['profile','person',t('profile')]);
   items.push(['settings','settings',t('settings')]);
   if(isStaff(me)) items.push(['admin','shield',t('admin')]);
@@ -247,6 +247,7 @@ function render(){
     if(!postsLoaded && !postsLoading){ postsLoading = true; fetchPosts().finally(() => { postsLoading = false; if(view.name==='posts') render(); }); }
     body = postsView();
   }
+  else if(view.name==='inkly') body = inklyGalleryView();
   else if(view.name==='profile') body = profileView();
   else if(view.name==='settings') body = settingsView();
   else if(view.name==='mode') body = modeView();
@@ -1120,6 +1121,72 @@ async function rejectMode(id){
   if(reason === null) return;
   const {error} = await sb.from('modes').update({status:'rejected', reason:reason.trim()}).eq('id', id);
   if(error){ flash={type:'err',text:error.message}; } else { await fetchModes(); flash = {type:'ok', text:t('rejectedMsg')}; }
+  render();
+}
+
+
+/* --- Галерея Inkly (пока через ссылки на публичные изображения) --- */
+let inklyWorks = [];
+let inklyLoadedFor = null;
+let inklyLoading = false;
+
+async function loadInklyWorks(){
+  if(!me || me.guest || inklyLoading) return;
+  inklyLoading = true;
+  const uid = me.id;
+  const {data, error} = await sb.from('inkly_gallery').select('*').eq('author_id', uid).order('created_at', {ascending:false});
+  inklyLoading = false;
+  if(error){ flash={type:'err',text:'Не удалось загрузить галерею: '+error.message}; return; }
+  inklyWorks = data || [];
+  inklyLoadedFor = uid;
+  if(view.name==='inkly') render();
+}
+function inklyGalleryView(){
+  if(me.guest) return win('heath', `<h2 class="hd">Галерея Inkly</h2><p>Чтобы пользоваться личной галереей, войдите в аккаунт.</p>`);
+  if(inklyLoadedFor !== me.id && !inklyLoading){
+    loadInklyWorks();
+    return win('heath', `<h2 class="hd">Галерея Inkly</h2><p class="muted">Загружаем ваши работы…</p>`);
+  }
+  const cards = inklyWorks.length ? `<div class="inkly-grid">${inklyWorks.map(w=>`
+    <article class="inkly-work">
+      <a href="${esc(w.image_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(w.image_url)}" loading="lazy" alt="${esc(w.title||'Работа')}"></a>
+      <div class="inkly-work-info"><b>${esc(w.title||'Без названия')}</b>
+      <div class="muted">${new Date(w.created_at).toLocaleDateString()}</div>
+      ${w.source_url ? `<a href="${esc(w.source_url)}" target="_blank" rel="noopener noreferrer">Открыть на Inkly ↗</a>` : ''}
+      <button class="btn text sm" onclick="deleteInklyWork('${esc(w.id)}')">Удалить</button></div>
+    </article>`).join('')}</div>` : `<div class="inkly-empty"><div style="font-size:2rem">✦</div><b>Пока здесь пусто</b><p class="muted">Добавьте ссылку на изображение своей работы, чтобы сохранить её в галерее Астры.</p></div>`;
+  return win('heath', `<div class="inkly-head"><div><h2 class="hd">Галерея Inkly</h2><p class="muted">Ваши рисунки в одном месте</p></div><a class="btn outline" href="https://inkly.fun/" target="_blank" rel="noopener noreferrer">Открыть Inkly ↗</a></div>
+    <div class="inkly-notice"><b>Важно:</b> автоматическая синхронизация с личным аккаунтом Inkly пока не подключена — у сайта не подтверждён публичный API. Сейчас можно добавить публичную ссылку на изображение и ссылку на исходную работу.</div>
+    <form class="inkly-add" onsubmit="addInklyWork(event)">
+      <label for="inklyTitle">Название работы</label><input id="inklyTitle" maxlength="90" placeholder="Например, Мой скетч">
+      <label for="inklyImage">Прямая ссылка на изображение (https://…)</label><input id="inklyImage" type="url" required placeholder="https://…">
+      <label for="inklySource">Ссылка на работу в Inkly (необязательно)</label><input id="inklySource" type="url" placeholder="https://inkly.fun/…">
+      <button class="btn" type="submit">Добавить в галерею</button>
+    </form>
+    <div class="inkly-count">${inklyWorks.length} ${inklyWorks.length===1?'работа':'работ(ы)'}</div>${cards}`);
+}
+async function addInklyWork(e){
+  e.preventDefault();
+  if(!me || me.guest) return;
+  const title = document.getElementById('inklyTitle').value.trim() || 'Без названия';
+  const image_url = document.getElementById('inklyImage').value.trim();
+  const source_url = document.getElementById('inklySource').value.trim() || null;
+  try{
+    const iu = new URL(image_url);
+    if(iu.protocol!=='https:') throw new Error('Ссылка на изображение должна начинаться с https://');
+    if(source_url){ const su=new URL(source_url); if(su.protocol!=='https:') throw new Error('Ссылка на Inkly должна начинаться с https://'); }
+  }catch(err){ flash={type:'err',text:err.message||'Проверьте ссылки'}; return render(); }
+  const {data,error} = await sb.from('inkly_gallery').insert({author_id:me.id,title,image_url,source_url}).select().single();
+  if(error){ flash={type:'err',text:'Не удалось добавить работу: '+error.message+' — проверьте, что выполнили inkly_gallery.sql в Supabase.'}; return render(); }
+  inklyWorks.unshift(data);
+  flash={type:'ok',text:'Работа добавлена в галерею.'};
+  render();
+}
+async function deleteInklyWork(id){
+  if(!me || me.guest || !confirm('Удалить эту работу из галереи?')) return;
+  const {error}=await sb.from('inkly_gallery').delete().eq('id',id).eq('author_id',me.id);
+  if(error) flash={type:'err',text:error.message};
+  else { inklyWorks=inklyWorks.filter(w=>w.id!==id); flash={type:'ok',text:'Работа удалена.'}; }
   render();
 }
 
