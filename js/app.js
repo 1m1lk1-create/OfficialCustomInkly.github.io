@@ -21,7 +21,7 @@ const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden
 /* ============ Общее состояние (теперь приходит из Supabase, а не localStorage) ============ */
 const KEY_LANG = 'inkli_lang', KEY_SET = 'inkli_settings', KEY_GUEST = 'inkli_guest';
 
-let siteSettings = { ru: 'Кастомки Инкли', en: 'Kastomki Inkli' };
+let siteSettings = { ru: 'Астра', en: 'Astra' };
 let modesList = [];   // {id, title, desc, cover, examples:[{img,cap}], created, author, status, reason}
 let usersList = [];   // {id, name, role, banned, created, displayName, bio, avatar}
 let booting = true;
@@ -34,6 +34,7 @@ let flash = null, editor = null, profDraft = null, homeFilter = 'all';
 
 /* ============ Настройки оформления (это только предпочтение устройства — ок хранить локально) ============ */
 const THEMES = {
+  astra:  {dots:['#202B39','#4B3548','#8C5544','#B89A6A','#E4D8C5'], wheel:['#4B3548','#B89A6A','#202B39','#8C5544','#E4D8C5'], dark:'#161d28', acc:'#b89a6a', cur:['#B89A6A','#202B39','#E4D8C5']},
   rug:    {dots:['#59150E','#BB7935','#261B15','#6A7568','#08080A'], wheel:['#59150E','#BB7935','#261B15','#6A7568','#08080A'], dark:'#08080a', acc:'#bb7935', cur:['#BB7935','#08080A','#F1E3C4']},
   bauhaus:{dots:['#E5432B','#141414','#F4EEDF'], wheel:['#E5432B','#141414','#F4EEDF'], dark:'#141414', acc:'#e5432b', cur:['#E5432B','#141414','#F4EEDF']},
   royal:  {dots:['#390040','#1F0035','#5A0060','#C7940E'], wheel:['#390040','#C7940E','#1F0035','#5A0060'], dark:'#14001f', acc:'#c7940e', cur:['#C7940E','#1F0035','#F3D77A']},
@@ -48,14 +49,15 @@ function cursorUrl(fill, stroke, hover){
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 3, ${hover?'pointer':'auto'}`;
 }
 const FRAMES_OK = ['1','2','3','4','5'];
-const defSet = {theme:'rug', size:'16', cursor:'1', frame:'1', emb:{}};
+const defSet = {theme:'astra', size:'16', cursor:'1', frame:'1', emb:{}};
 let set = (()=>{ try { return {...defSet, ...JSON.parse(localStorage.getItem(KEY_SET))}; } catch { return {...defSet}; } })();
-if(!THEMES[set.theme]) set.theme = 'rug';
+if(!THEMES[set.theme]) set.theme = 'astra';
+try{ if(!localStorage.getItem('astra_v1')){ set.theme = 'astra'; localStorage.setItem(KEY_SET, JSON.stringify(set)); localStorage.setItem('astra_v1','1'); } }catch{}
 if(!(set.frame === '0' || FRAMES_OK.includes(set.frame))) set.frame = '1';
 if(!set.emb || typeof set.emb !== 'object') set.emb = {};
 function applySettings(){
   const r = document.documentElement;
-  r.dataset.theme = THEMES[set.theme] ? set.theme : 'rug';
+  r.dataset.theme = THEMES[set.theme] ? set.theme : 'astra';
   r.style.fontSize = ({'14':14,'16':16,'18':18}[set.size] || 16) + 'px';
   const th = THEMES[r.dataset.theme];
   if(set.cursor === '0'){ r.style.removeProperty('--cur'); r.style.removeProperty('--cur-p'); }
@@ -133,7 +135,7 @@ function rowToMode(r){ return {id:r.id, title:r.title, desc:r.description||'', c
 async function fetchSiteSettings(){
   const {data, error} = await sb.from('site_settings').select('*').eq('id',1).maybeSingle();
   if(error) dbError = error.message;
-  if(data) siteSettings = {ru:data.name_ru, en:data.name_en};
+  if(data) siteSettings = {ru:(!data.name_ru || data.name_ru==='Кастомки Инкли') ? 'Астра' : data.name_ru, en:(!data.name_en || data.name_en==='Kastomki Inkli') ? 'Astra' : data.name_en};
 }
 // Быстрая загрузка: список режимов идёт БЕЗ тяжёлых примеров (examples), они подтягиваются фоном.
 const MODE_COLS = 'id,title,description,cover,created,author,author_id,status,reason';
@@ -379,7 +381,10 @@ function homeView(){
   }).join('');
 
   const empty = homeFilter==='pending' ? t('noPending') : homeFilter==='mine' ? t('noMine') : (canCreate() ? t('noModesStaff') : t('noModes'));
-  return win('night', `<h2 class="hd" style="margin-bottom:.8rem">${t('modes')}</h2>${chips}`) +
+  const hero = homeFilter==='all' ? win('heath', `<div class="hero-a"><img class="hero-star" src="assets/logo.png" alt="">
+      <div class="hero-t"><h1>${esc(siteSettings[lang] || siteSettings.ru)}</h1><p>${esc(t('tagline'))}</p></div>
+      <div class="captain"><img src="assets/mascot/faces/shades.webp" alt=""><div><b>${esc(t('captain'))}: ${esc(t('alpha'))}</b><span>${esc(t('captainHi'))}</span></div></div></div>`) : '';
+  return hero + win('night', `<h2 class="hd" style="margin-bottom:.8rem">${t('modes')}</h2>${chips}`) +
     (list.length ? `<div class="grid ${set.frame!=='0'?'gf':''}">${cards}</div>` : win('oil', `<span class="muted" style="font-size:1rem">${empty}</span>`));
 }
 
