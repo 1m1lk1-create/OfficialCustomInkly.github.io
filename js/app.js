@@ -12,7 +12,6 @@ const IC = {
   close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   wheel:'M12 2a10 10 0 100 20 10 10 0 000-20zM13 4.06A8 8 0 0119.94 11H13V4.06zM11 4.06V11H4.06A8 8 0 0111 4.06zM4.06 13H11v6.94A8 8 0 014.06 13zM13 19.94V13h6.94A8 8 0 0113 19.94z',
-  refs:'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
   posts:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
   logout:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z'
 };
@@ -35,20 +34,15 @@ let flash = null, editor = null, profDraft = null, homeFilter = 'all';
 /* ============ Настройки оформления (это только предпочтение устройства — ок хранить локально) ============ */
 const THEMES = {
   astra:  {dots:['#202B39','#4B3548','#8C5544','#B89A6A','#E4D8C5'], wheel:['#4B3548','#B89A6A','#202B39','#8C5544','#E4D8C5'], dark:'#161d28', acc:'#b89a6a', cur:['#B89A6A','#202B39','#E4D8C5']},
-  rug:    {dots:['#59150E','#BB7935','#261B15','#6A7568','#08080A'], wheel:['#59150E','#BB7935','#261B15','#6A7568','#08080A'], dark:'#08080a', acc:'#bb7935', cur:['#BB7935','#08080A','#F1E3C4']},
-  bauhaus:{dots:['#E5432B','#141414','#F4EEDF'], wheel:['#E5432B','#141414','#F4EEDF'], dark:'#141414', acc:'#e5432b', cur:['#E5432B','#141414','#F4EEDF']},
-  royal:  {dots:['#390040','#1F0035','#5A0060','#C7940E'], wheel:['#390040','#C7940E','#1F0035','#5A0060'], dark:'#14001f', acc:'#c7940e', cur:['#C7940E','#1F0035','#F3D77A']},
-  gold:   {dots:['#19171B','#D29F22','#252628','#5D0018'], wheel:['#19171B','#D29F22','#5D0018','#252628'], dark:'#19171b', acc:'#d29f22', cur:['#D29F22','#19171B','#F0D98A']},
-  chevron:{dots:['#56656C','#C8C078','#F1B255','#D15A30','#AD4E2E'], wheel:['#56656C','#C8C078','#F1B255','#D15A30','#AD4E2E'], dark:'#3b2a22', acc:'#f1b255', cur:['#F1B255','#56656C','#FFFFFF']},
-  crimson:{dots:['#0C011F','#2B0128','#6D0122','#EC0123','#AB0120'], wheel:['#0C011F','#6D0122','#EC0123','#2B0128','#AB0120'], dark:'#0c011f', acc:'#ec0123', cur:['#EC0123','#0C011F','#FF9AAD']},
-  splat:  {dots:['#FF2E93','#6C2BFF','#B7FF1A','#FF8A00','#111111'], wheel:['#FF2E93','#6C2BFF','#B7FF1A','#FF8A00','#111111'], dark:'#000000', acc:'#b7ff1a', cur:['#B7FF1A','#000000','#FF2E93']},
-  banner: {dots:['#FFD60A','#12C28D','#FF2D6B','#1E4DFF','#1B1B1F'], wheel:['#FFD60A','#12C28D','#FF2D6B','#1E4DFF','#1B1B1F'], dark:'#1b1b1f', acc:'#e6194b', cur:['#FF2D6B','#1B1B1F','#FFD60A']}
+  crimson:{dots:['#07050A','#12080C','#8C0F1C','#FF2A3C','#ECD5D8'], wheel:['#12080C','#D9141F','#07050A','#8C0F1C','#FF2A3C'], dark:'#07050a', acc:'#ff2a3c', cur:['#FF2A3C','#07050A','#FFD3D6']},
+  eclipse:{dots:['#1A1648','#2A2563','#6A5FC0','#E8C98A','#EFE6FF'], wheel:['#2A2563','#E8C98A','#1A1648','#6A5FC0','#EFE6FF'], dark:'#0f0c2e', acc:'#e8c98a', cur:['#E8C98A','#1A1648','#EFE6FF']},
+  curtain:{dots:['#2A0B1C','#5A1030','#7D1B3C','#E3C28A','#F3DFC8'], wheel:['#5A1030','#E3C28A','#2A0B1C','#7D1B3C','#F3DFC8'], dark:'#1d0714', acc:'#e3c28a', cur:['#E3C28A','#2A0B1C','#F3DFC8']}
 };
 function cursorUrl(fill, stroke, hover){
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 3v21l5.5-5 4 9 3.5-1.6-4-8.6h7.6z' fill='${fill}' stroke='${stroke}' stroke-width='2' stroke-linejoin='round'/>${hover?`<circle cx='26' cy='7' r='3.2' fill='${stroke}'/><circle cx='26' cy='7' r='1.5' fill='${fill}'/>`:''}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 3, ${hover?'pointer':'auto'}`;
 }
-const FRAMES_OK = ['1','2','3','4','5'];
+const FRAMES_OK = ['1','2','3','4','5','6','7','8'];
 const defSet = {theme:'astra', size:'16', cursor:'1', frame:'1', emb:{}};
 let set = (()=>{ try { return {...defSet, ...JSON.parse(localStorage.getItem(KEY_SET))}; } catch { return {...defSet}; } })();
 if(!THEMES[set.theme]) set.theme = 'astra';
@@ -201,14 +195,14 @@ function renderHeader(){
 function renderNav(){
   const host = document.getElementById('navHost');
   if(!me){ host.innerHTML = ''; return; }
-  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')],['refs','refs',t('refs')],['inkly','refs','Inkly']];
+  const items = [['home','home',t('home')],['pick','wheel',t('pick')],['posts','posts',t('posts')]];
   if(!me.guest) items.push(['profile','person',t('profile')]);
   items.push(['settings','settings',t('settings')]);
   if(isStaff(me)) items.push(['admin','shield',t('admin')]);
   const pc = pendingCount();
   host.innerHTML = `<nav class="win v-night">${items.map(([k,icon,label]) => {
     const on = view.name===k || (k==='home' && view.name==='mode');
-    return `<button class="${on?'on':''}" onclick="go('${k}')"><span class="pill">${ic(icon)}${k==='home' && pc ? `<span class="count">${pc}</span>` : ''}</span>${esc(label)}</button>`;
+    return `<button class="${on?'on':''}" onclick="go('${k}')"><span class="pill">${ic(icon)}${k==='home' && pc ? `<span class="count">${pc}</span>` : ''}</span><span class="lbl">${esc(label)}</span><i class="nstar"></i></button>`;
   }).join('')}</nav>`;
 }
 function renderFab(){
@@ -239,15 +233,10 @@ function render(){
   let body;
   if(view.name==='admin' && isStaff(me)) body = adminView();
   else if(view.name==='pick') body = pickView();
-  else if(view.name==='refs'){
-    if(window.refsView) body = refsView();
-    else { loadRefs().then(() => { if(view.name==='refs') render(); }).catch(() => {}); body = `<div class="boot"><img class="boot-face" src="assets/mascot/faces/${window.BOOT_FACE || 'peace'}.webp" alt=""></div>`; }
-  }
   else if(view.name==='posts'){
     if(!postsLoaded && !postsLoading){ postsLoading = true; fetchPosts().finally(() => { postsLoading = false; if(view.name==='posts') render(); }); }
     body = postsView();
   }
-  else if(view.name==='inkly') body = inklyGalleryView();
   else if(view.name==='profile') body = profileView();
   else if(view.name==='settings') body = settingsView();
   else if(view.name==='mode') body = modeView();
@@ -277,9 +266,6 @@ function authView(){
 }
 
 /* ---------- Посты ---------- */
-let refsMode = '', refsLoadP = null;
-function loadRefs(){ return refsLoadP || (refsLoadP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'js/refs.js'; s.onload = res; s.onerror = () => { refsLoadP = null; rej(); }; document.head.appendChild(s); })); }
-function refsFor(id){ refsMode = id; go('refs'); }
 let postsList = [], postsErr = '', postsLoaded = false, postsLoading = false, postsLimit = 20;
 let postDraft = {body:'', images:[]}, postBusy = false;
 const POST_MAX_IMG = 4;
@@ -406,7 +392,6 @@ function modeView(){
       <button class="ib" onclick="go('home')" title="${esc(t('back'))}">${ic('back')}</button>
       <div class="grow"><h2 class="hd" style="margin:0">${esc(m.title)}</h2></div>
       ${stBadge(m.status)}
-      ${m.status==='approved' ? `<button class="btn sm outline" onclick="refsFor('${m.id}')">${ic('refs','s')}${t('refsBtn')}</button>` : ''}
       ${canEdit(m) ? `<button class="btn sm" onclick="editMode('${m.id}')">${ic('edit','s')}${t('edit')}</button>` : ''}</div>`);
   const descHtml = `<div class="desc ${m.desc?'':'muted'}">${m.desc ? esc(m.desc) : t('noDesc')}</div>
       ${m.author ? `<p class="muted" style="margin:1rem 0 0">${t('author')}: ${esc(m.author)}</p>` : ''}`;
@@ -438,9 +423,9 @@ function editorView(){
     <div class="row" style="margin-bottom:1rem"><input type="file" accept="image/*" style="margin:0;width:auto" onchange="pickCover(this)">
       ${c ? `<button class="btn text sm" onclick="editor.draft.cover='';render()">${t('remove')}</button>` : ''}</div>
     <label>${t('modeEmb')}</label>
-    <div class="ebox">${['1','2','3','4','5'].map(k => { const cur = (d.emb||{})[k] || 'auto';
-      return `<h4>${esc(T[lang].frameN[+k-1])}</h4><div class="etiles" style="margin:0 0 .6rem">${['auto','0'].concat(EMBS.map((_,i)=>String(i+1))).map(v =>
-        `<button type="button" class="etile ${cur===v?'on':''}" onclick="setDraftEmb('${k}','${v}')">${v==='auto' ? `<span class="txt">${t('embDef')}</span>` : v==='0' ? `<span class="txt">${t('embNone')}</span>` : embSvg(+v-1)}</button>`).join('')}</div>`; }).join('')}</div>
+    <div class="ebox">${Object.keys(FRAMES).map(k => { const cur = (d.emb||{})[k] || 'auto';
+      return `<h4>${esc(T[lang].frameN[+k-1])}</h4><div class="etiles" style="margin:0 0 .6rem">${['auto','0'].concat(Array.from({length:EMB_N},(_,i)=>String(i+1))).map(v =>
+        `<button type="button" class="etile ${cur===v?'on':''}" onclick="setDraftEmb('${k}','${v}')">${v==='auto' ? `<span class="txt">${t('embDef')}</span>` : v==='0' ? `<span class="txt">${t('embNone')}</span>` : embEl(+v)}</button>`).join('')}</div>`; }).join('')}</div>
     <label>${t('examples')}</label>
     <div style="margin:.5rem 0">${exs}</div>
     <input type="file" accept="image/*" multiple onchange="addExamples(this)" title="${esc(t('addExamples'))}">
@@ -482,12 +467,12 @@ function settingsView(){
   return win('oil', `<h2 class="hd">${t('settings')}</h2>
     <h3>${t('theme')}</h3><div class="themes">${Object.keys(THEMES).map(k=>tile(k,T[lang].themes[k])).join('')}</div>
     <h3>${t('frames')}</h3>
-    <div class="ftiles">${['0','1','2','3','4','5'].map(k => `<button class="ftile ${set.frame===k?'on':''}" onclick="setSet('frame','${k}')">
-      <svg viewBox="0 0 100 140" preserveAspectRatio="none">${k==='0' ? `<rect class="fl" x="8" y="12" width="84" height="116" rx="14"/>` : `<path class="ff" d="${FRAMES[k].d}"/><path class="fl" d="${FRAMES[k].d}"/>`}</svg>
+    <div class="ftiles">${['0'].concat(Object.keys(FRAMES)).map(k => `<button class="ftile ${set.frame===k?'on':''}" onclick="setSet('frame','${k}')">
+      <svg viewBox="0 0 100 140" preserveAspectRatio="none">${k==='0' ? `<rect class="fl" x="8" y="12" width="84" height="116" rx="14"/>` : frameSvg(FRAMES[k], false)}</svg>
       <span>${k==='0' ? t('frameNone') : esc(T[lang].frameN[+k-1])}</span></button>`).join('')}</div>
     ${set.frame !== '0' ? `<h3>${t('emblem')}</h3><div class="etiles">
-      ${['auto','0'].concat(EMBS.map((_,i)=>String(i+1))).map(v => { const cur = (set.emb||{})[set.frame] || 'auto';
-        return `<button class="etile ${cur===v?'on':''}" onclick="setEmb('${v}')">${v==='auto' ? `<span class="txt">${t('embAuto')}</span>` : v==='0' ? `<span class="txt">${t('embNone')}</span>` : embSvg(+v-1)}</button>`; }).join('')}</div>
+      ${['auto','0'].concat(Array.from({length:EMB_N},(_,i)=>String(i+1))).map(v => { const cur = (set.emb||{})[set.frame] || 'auto';
+        return `<button class="etile ${cur===v?'on':''}" onclick="setEmb('${v}')">${v==='auto' ? `<span class="txt">${t('embAuto')}</span>` : v==='0' ? `<span class="txt">${t('embNone')}</span>` : embEl(+v)}</button>`; }).join('')}</div>
       <p class="muted">${t('embNote')}</p>` : ''}
     <h3>${t('cursor')}</h3>${seg('cursor',[['1',t('curTheme')],['0',t('curPlain')]])}
     <h3>${t('fontSize')}</h3>${seg('size',[['14',t('small')],['16',t('medium')],['18',t('large')]])}
@@ -606,7 +591,7 @@ function drawWheel(){
   const list = wheelPool(), n = list.length; if(!n) return;
   if(!wheel.g1){ wheel.g1 = mkGlyphs(7, 84); wheel.g2 = mkGlyphs(31, 66); }
   const ctx = cv.getContext('2d'), W = cv.width, C = W/2, R = C - 14;
-  const th = THEMES[set.theme] || THEMES.rug, pal = th.wheel, [A, B, G] = neonCols(th);
+  const th = THEMES[set.theme] || THEMES.astra, pal = th.wheel, [A, B, G] = neonCols(th);
   const gl = (.4 + Math.min(1, Math.abs(wheel.v)/8) * .6 + wheel.pulse * .9);
   const fam = getComputedStyle(document.documentElement).getPropertyValue('--disp').trim() || 'Georgia, serif';
   ctx.clearRect(0,0,W,W); ctx.save(); ctx.lineJoin = 'round';
@@ -678,7 +663,7 @@ const PICKS = [['wheel','🎡'],['tarot','🃏'],['splat','🎨'],['loot','🎁'
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const themeColors = () => (THEMES[set.theme] || THEMES.rug).dots.concat(['#ffffff']);
+const themeColors = () => (THEMES[set.theme] || THEMES.astra).dots.concat(['#ffffff']);
 const pickOne = list => list[rnd(list.length)];
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = rnd(i+1); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 function hashStr(s){ let h = 0; for(const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; }
@@ -925,58 +910,49 @@ async function slotsSpin(){
 }
 
 /* ---------- Рамки и значки-украшения ---------- */
+const dotsCol = (x, y0, y1, st, s=4) => { const r = []; for(let y = y0; y <= y1; y += st) r.push(['d', x, y, s]); return r; };
+/* Рамки в стиле Y2K (тонкие линии + блёстки). d — заливка, dl — линия (если другая), d2/t2 — вторая линия, xf/x — доп. детали */
 const FRAMES = {
-  '1': {n:'spire',  pt:.17, pb:.17, d:'M8 18H42L50 6L58 18H92V108L50 134L8 108Z'},
-  '2': {n:'diamond',pt:.15, pb:.13, d:'M8 14H36L50 4L64 14H92V120H64L50 134L36 120H8Z'},
-  '3': {n:'arch',   pt:.33, pb:.17, d:'M8 120V56C8 40 30 34 38 18Q44 10 50 4Q56 10 62 18C70 34 92 40 92 56V120L50 136Z'},
-  '4': {n:'shield', pt:.20, pb:.13, d:'M12 132V40Q12 22 30 16L50 4L70 16Q88 22 88 40V132L50 122Z'},
-  '5': {n:'banner', pt:.12, pb:.20, d:'M8 12L14 6H86L92 12V112L82 124L66 114L50 134L34 114L18 124L8 112Z'}
+  '1': {n:'pill',  pt:.19, pb:.17, d:'M10 54C10 22 28 8 50 8S90 22 90 54V86C90 118 72 132 50 132S10 118 10 86Z', t2:'translate(-4 4)',
+        sp:[['s',3,46,24],['p',9,30,9],['d',6,62,4]]},
+  '2': {n:'double',pt:.12, pb:.12, d:'M12 10H88Q92 10 92 14V126Q92 130 88 130H12Q8 130 8 126V14Q8 10 12 10Z', t2:'translate(4 -4)',
+        sp:[['s',94,2,22],['s',6,99,22],['p',20,2,8]]},
+  '3': {n:'archplus',pt:.24, pb:.09, d:'M10 128V58C10 28 28 10 50 10S90 28 90 58V128Z', t2:false,
+        sp:[['p',8,34,13],['p',14,40,9],['p',92,92,13],['p',86,98,9],['p',8,96,11],['p',92,34,8]]},
+  '4': {n:'bracket',pt:.14, pb:.10, d:'M10 12H90Q94 12 94 16V124Q94 128 90 128H10Q6 128 6 124V16Q6 12 10 12Z',
+        dl:'M62 12H82Q94 12 94 24V116Q94 128 82 128H66M42 128H18Q6 128 6 116V74', t2:false,
+        sp:[['s',9,8,26],['s',3,17,12],['p',30,3,9],['p',40,3,9],['d',22,3,3],['p',8,48,9]]},
+  '5': {n:'grid',  pt:.17, pb:.13, d:'M10 22H90Q94 22 94 26V122Q94 126 90 126H10Q6 126 6 122V26Q6 22 10 22Z', t2:'translate(3 -3)',
+        xf:'M62 19L66 10H72L68 19ZM74 19L78 10H84L80 19ZM86 19L90 10H96L92 19Z', x:'M6 130H94M6 134H94M6 138H94M20 126V139M36 126V139M52 126V139M68 126V139M84 126V139', sp:[]},
+  '6': {n:'column',pt:.12, pb:.12, d:'M10 10H90V130H10Z', t2:false,
+        sp:[...dotsCol(3,16,92,10),...dotsCol(97,22,98,10),['s',3,6,16],['s',97,95,18],['p',3,100,9]]},
+  '7': {n:'archdia',pt:.24, pb:.09, d:'M10 130V60C10 30 28 10 50 10S90 30 90 60V130Z', t2:false,
+        sp:[['q',92,22,12],['q',96,34,22],['q',90,92,12],['d',92,48,4]]},
+  '8': {n:'doublearch',pt:.26, pb:.12, d:'M8 130V62C8 30 26 8 50 8S92 30 92 62V130Z', t2:'translate(50 130) scale(.84 .88) translate(-50 -130)',
+        sp:[['s',90,12,16],['s',8,28,13],['s',93,40,11],['s',50,100,12]]}
 };
-const polyD = (r, n, k=1, rot=-Math.PI/2) => { let d = ''; for(let i=0;i<=n;i++){ const a = rot + i*k*2*Math.PI/n; d += (i?'L':'M') + (50+Math.cos(a)*r).toFixed(1) + ' ' + (50+Math.sin(a)*r).toFixed(1); } return d + 'Z'; };
-const spark = (x, y, s=4) => `<path class="e3" d="M${x} ${y-s}L${x+s*.35} ${y-s*.35}L${x+s} ${y}L${x+s*.35} ${y+s*.35}L${x} ${y+s}L${x-s*.35} ${y+s*.35}L${x-s} ${y}L${x-s*.35} ${y-s*.35}Z"/>`;
-const EMBS = [
-  /* 1 луна-диск */ () => `<path class="e1" d="M50 14A30 30 0 0 0 50 74Z"/><path class="e2" d="M50 14A30 30 0 0 1 50 74Z"/><circle class="el" cx="50" cy="44" r="30"/><circle class="el" cx="50" cy="44" r="36" stroke-dasharray="2 5"/><circle class="e3" cx="50" cy="44" r="9"/><path class="el" d="M50 74V94M40 84H60"/><circle class="e3" cx="34" cy="92" r="3.5"/><circle class="e3" cx="66" cy="92" r="3.5"/>`,
-  /* 2 глаз в ромбе */ () => `<path class="e1" d="M50 6L94 50L50 94L6 50Z"/><path class="e2" d="M50 22L78 50L50 78L22 50Z"/><path class="el" d="M30 50Q50 32 70 50Q50 68 30 50Z"/><circle class="e3" cx="50" cy="50" r="7"/><path class="e3" d="M84 62L90 72L84 88L78 72Z"/>`,
-  /* 3 ключ в окне */ () => `<path class="e1" d="M22 94V42Q22 12 50 6Q78 12 78 42V94Z"/><path class="el" d="M30 90V44Q30 22 50 16Q70 22 70 44V90" opacity=".7"/><circle class="e2" cx="50" cy="38" r="9"/><path class="el" d="M50 47V84M50 66H61M50 76H58"/>${spark(36,26)}${spark(66,60,3)}`,
-  /* 4 планета */ () => `<circle class="e1" cx="50" cy="50" r="42"/><ellipse class="el" cx="50" cy="56" rx="46" ry="11" transform="rotate(-20 50 56)"/><circle class="e2" cx="50" cy="48" r="17"/><ellipse class="e3" cx="50" cy="56" rx="46" ry="11" transform="rotate(-20 50 56)" fill-opacity=".0" stroke-width="3"/><path class="e3" d="M72 18A14 14 0 1 0 84 36A11 11 0 1 1 72 18Z"/><path class="e2" d="M18 70L30 82L18 94L6 82Z"/><text x="18" y="87" text-anchor="middle" font-size="12" fill="var(--e-l)" style="font-family:var(--disp)">V</text>`,
-  /* 5 капля */ () => `<path class="e1" d="M50 6L94 50L50 94L6 50Z"/><path class="e3" d="M50 20C50 20 68 42 68 54A18 18 0 0 1 32 54C32 42 50 20 50 20Z"/><path class="e2" d="M14 58Q30 48 50 60T86 56V70Q50 86 14 70Z"/>${spark(26,30,3)}${spark(76,34,3)}`,
-  /* 6 полосы-щит */ () => `<path class="e1" d="M18 12H82V68L50 94L18 68Z"/><path class="e2" d="M28 18H36V64L28 58ZM44 18H52V76L44 70ZM60 18H68V70L60 76ZM74 18H78V58L74 62Z" fill-opacity=".9"/><circle class="e3" cx="36" cy="30" r="7"/><circle class="e3" cx="64" cy="44" r="7"/><path class="el" d="M42 8L50 2L58 8"/>`,
-  /* 7 мандала: звезда из квадратов */ () => `<path class="el" d="${polyD(42,4,1,0)}"/><path class="el" d="${polyD(42,4,1,Math.PI/4)}"/><path class="e1" d="${polyD(26,8,1,Math.PI/8)}"/><circle class="e2" cx="50" cy="50" r="11"/>`,
-  /* 8 мандала: звезда {8/3} */ () => `<path class="e1" d="${polyD(43,8,3)}"/><path class="el" d="${polyD(24,8,1,Math.PI/8)}"/><circle class="e2" cx="50" cy="50" r="10"/>`,
-  /* 9 мандала: 12 лучей */ () => `<path class="el" d="${polyD(40,4,1,0)}"/><path class="el" d="${polyD(40,4,1,Math.PI/6)}"/><path class="el" d="${polyD(40,4,1,Math.PI/3)}"/><circle class="e1" cx="50" cy="50" r="22"/><circle class="e2" cx="50" cy="50" r="9"/>`,
-  /* 10 мандала: звезда {9/4} */ () => `<path class="e1" d="${polyD(44,9,4)}"/><circle class="el" cx="50" cy="50" r="22"/><circle class="e2" cx="50" cy="50" r="9"/>`,
-  /* 11 мандала: 16 лучей */ () => `<path class="el" d="${polyD(36,4,1,0)}"/><path class="el" d="${polyD(36,4,1,Math.PI/8)}"/><path class="el" d="${polyD(36,4,1,Math.PI/4)}"/><path class="el" d="${polyD(36,4,1,3*Math.PI/8)}"/><circle class="e1" cx="50" cy="50" r="15"/><circle class="e3" cx="50" cy="50" r="5"/>`,
-  /* 12 класс: гексагон */ () => `<path class="el" d="${polyD(44,6,1,0)}"/><path class="el" d="${polyD(44,6,1,Math.PI/6)}" opacity=".6"/><path class="e1" d="${polyD(32,6,1,0)}"/><path class="e2" d="${polyD(18,6,1,Math.PI/6)}"/><path class="e3" d="${polyD(8,6,1,0)}"/>`,
-  /* 13 класс: гексаграмма */ () => `<path class="el" d="${polyD(44,3,1)}"/><path class="el" d="${polyD(44,3,1,Math.PI/2)}"/><path class="e1" d="${polyD(24,3,1)}"/><path class="e2" d="${polyD(24,3,1,Math.PI/2)}"/><path class="e3" d="${polyD(9,3,1)}"/>`,
-  /* 14 класс: ромб-щит */ () => `<path class="el" d="${polyD(46,4,1,Math.PI/4)}"/><path class="el" d="${polyD(40,4,1,0)}" opacity=".6"/><path class="e1" d="M50 20L62 32L50 44L38 32ZM50 56L62 68L50 80L38 68ZM20 50L32 38L44 50L32 62ZM56 50L68 38L80 50L68 62Z"/><path class="e3" d="M50 40L60 50L50 60L40 50Z"/>`
-];
-const EMBT = {
-  rug:    {l:'#BB7935', sw:2,   f:['#59150E','#F1E3C4','#6A7568']},
-  bauhaus:{l:'#141414', sw:4,   f:['#E5432B','#F4EEDF','#141414']},
-  royal:  {l:'#C7940E', sw:2,   f:['#5A0060','#F3D77A','#1F0035']},
-  gold:   {l:'#D29F22', sw:2,   f:['#5D0018','#F0D98A','#252628']},
-  chevron:{l:'#3b2a22', sw:3,   f:['#D15A30','#F1B255','#56656C']},
-  crimson:{l:'#FF9AAD', sw:1.8, f:['#6D0122','#EC0123','#2B0128'], glow:1},
-  splat:  {l:'#000000', sw:5,   f:['#FF2E93','#B7FF1A','#6C2BFF']},
-  banner: {l:'#1B1B1F', sw:4,   f:['#FFD60A','#12C28D','#FF2D6B']}
-};
-function embSvg(id, shift=0, cls=''){
-  const T = EMBT[set.theme] || EMBT.rug, f = T.f, r = shift % 3;
-  const st = `--e-l:${T.l};--e-sw:${T.sw};--e1:${f[r]};--e2:${f[(r+1)%3]};--e3:${f[(r+2)%3]}`;
-  return `<svg class="emb ${T.glow?'glow':''} ${cls}" viewBox="0 0 100 100" style="${st}">${EMBS[id]()}</svg>`;
-}
+const EMB_N = 20;
+const embId = v => Math.min(EMB_N, Math.max(1, +v || 1));
+const embEl = (id, cls='') => `<i class="emb ${cls}" style="--ic:url(${ICONS[embId(id)-1]})"></i>`;
 function embFor(k, m){
   const me = (m.emb || {})[k], v = (me && me !== 'auto') ? me : ((set.emb || {})[k] || 'auto');
   if(v === '0') return '';
   const h = hashStr(m.id);
-  return embSvg(v === 'auto' ? h % EMBS.length : Math.min(EMBS.length, Math.max(1, +v)) - 1, h >> 3);
+  return embEl(v === 'auto' ? (h % EMB_N) + 1 : v);
 }
 const picEl = (c, extra='') => `<div class="pic" ${extra}>${c ? `<img src="${c}" alt="" decoding="async" onload="fitPic(this)">` : esc(t('noPic'))}</div>`;
 function fitPic(i){ if(i.naturalWidth && i.naturalHeight && i.parentNode) i.parentNode.style.aspectRatio = Math.min(1.9, Math.max(.7, i.naturalWidth/i.naturalHeight)); }
+const frLine = F => F.dl || F.d;
+function frameSvg(F, full=true){
+  return `<path class="ff" d="${F.d}"/>${full && F.xf ? `<path class="fx f" d="${F.xf}"/>` : ''}<path class="fl" d="${frLine(F)}"/>`
+    + (full && F.t2 !== false ? `<path class="fl2" d="${F.d}" transform="${F.t2 || 'translate(50 70) scale(.89 .92) translate(-50 -70)'}"/>` : '')
+    + (full && F.x ? `<path class="fx" d="${F.x}"/>` : '');
+}
 function frameBox(k, inner, m, cls='', attrs=''){
   const F = FRAMES[k];
   return `<div class="fr f${k} ${cls}" style="--pt:${F.pt};--pb:${F.pb}" ${attrs}>
-    <svg class="frbg" viewBox="0 0 100 140" preserveAspectRatio="none"><path class="ff" d="${F.d}"/><path class="fl" d="${F.d}"/><path class="fl2" d="${F.d}" transform="translate(50 70) scale(.89 .92) translate(-50 -70)"/></svg>
+    <svg class="frbg" viewBox="0 0 100 140" preserveAspectRatio="none">${frameSvg(F)}</svg>
+    ${F.sp.map(([t, x, y, sz]) => `<i class="spk ${t}" style="left:${x}%;top:${y}%;--s:${sz}px"></i>`).join('')}
     ${embFor(k, m)}<div class="frin">${inner}</div></div>`;
 }
 function setDraftEmb(k, v){ editor.draft.emb = {...(editor.draft.emb || {}), [k]: v}; render(); }
@@ -1121,72 +1097,6 @@ async function rejectMode(id){
   if(reason === null) return;
   const {error} = await sb.from('modes').update({status:'rejected', reason:reason.trim()}).eq('id', id);
   if(error){ flash={type:'err',text:error.message}; } else { await fetchModes(); flash = {type:'ok', text:t('rejectedMsg')}; }
-  render();
-}
-
-
-/* --- Галерея Inkly (пока через ссылки на публичные изображения) --- */
-let inklyWorks = [];
-let inklyLoadedFor = null;
-let inklyLoading = false;
-
-async function loadInklyWorks(){
-  if(!me || me.guest || inklyLoading) return;
-  inklyLoading = true;
-  const uid = me.id;
-  const {data, error} = await sb.from('inkly_gallery').select('*').eq('author_id', uid).order('created_at', {ascending:false});
-  inklyLoading = false;
-  if(error){ flash={type:'err',text:'Не удалось загрузить галерею: '+error.message}; return; }
-  inklyWorks = data || [];
-  inklyLoadedFor = uid;
-  if(view.name==='inkly') render();
-}
-function inklyGalleryView(){
-  if(me.guest) return win('heath', `<h2 class="hd">Галерея Inkly</h2><p>Чтобы пользоваться личной галереей, войдите в аккаунт.</p>`);
-  if(inklyLoadedFor !== me.id && !inklyLoading){
-    loadInklyWorks();
-    return win('heath', `<h2 class="hd">Галерея Inkly</h2><p class="muted">Загружаем ваши работы…</p>`);
-  }
-  const cards = inklyWorks.length ? `<div class="inkly-grid">${inklyWorks.map(w=>`
-    <article class="inkly-work">
-      <a href="${esc(w.image_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(w.image_url)}" loading="lazy" alt="${esc(w.title||'Работа')}"></a>
-      <div class="inkly-work-info"><b>${esc(w.title||'Без названия')}</b>
-      <div class="muted">${new Date(w.created_at).toLocaleDateString()}</div>
-      ${w.source_url ? `<a href="${esc(w.source_url)}" target="_blank" rel="noopener noreferrer">Открыть на Inkly ↗</a>` : ''}
-      <button class="btn text sm" onclick="deleteInklyWork('${esc(w.id)}')">Удалить</button></div>
-    </article>`).join('')}</div>` : `<div class="inkly-empty"><div style="font-size:2rem">✦</div><b>Пока здесь пусто</b><p class="muted">Добавьте ссылку на изображение своей работы, чтобы сохранить её в галерее Астры.</p></div>`;
-  return win('heath', `<div class="inkly-head"><div><h2 class="hd">Галерея Inkly</h2><p class="muted">Ваши рисунки в одном месте</p></div><a class="btn outline" href="https://inkly.fun/" target="_blank" rel="noopener noreferrer">Открыть Inkly ↗</a></div>
-    <div class="inkly-notice"><b>Важно:</b> автоматическая синхронизация с личным аккаунтом Inkly пока не подключена — у сайта не подтверждён публичный API. Сейчас можно добавить публичную ссылку на изображение и ссылку на исходную работу.</div>
-    <form class="inkly-add" onsubmit="addInklyWork(event)">
-      <label for="inklyTitle">Название работы</label><input id="inklyTitle" maxlength="90" placeholder="Например, Мой скетч">
-      <label for="inklyImage">Прямая ссылка на изображение (https://…)</label><input id="inklyImage" type="url" required placeholder="https://…">
-      <label for="inklySource">Ссылка на работу в Inkly (необязательно)</label><input id="inklySource" type="url" placeholder="https://inkly.fun/…">
-      <button class="btn" type="submit">Добавить в галерею</button>
-    </form>
-    <div class="inkly-count">${inklyWorks.length} ${inklyWorks.length===1?'работа':'работ(ы)'}</div>${cards}`);
-}
-async function addInklyWork(e){
-  e.preventDefault();
-  if(!me || me.guest) return;
-  const title = document.getElementById('inklyTitle').value.trim() || 'Без названия';
-  const image_url = document.getElementById('inklyImage').value.trim();
-  const source_url = document.getElementById('inklySource').value.trim() || null;
-  try{
-    const iu = new URL(image_url);
-    if(iu.protocol!=='https:') throw new Error('Ссылка на изображение должна начинаться с https://');
-    if(source_url){ const su=new URL(source_url); if(su.protocol!=='https:') throw new Error('Ссылка на Inkly должна начинаться с https://'); }
-  }catch(err){ flash={type:'err',text:err.message||'Проверьте ссылки'}; return render(); }
-  const {data,error} = await sb.from('inkly_gallery').insert({author_id:me.id,title,image_url,source_url}).select().single();
-  if(error){ flash={type:'err',text:'Не удалось добавить работу: '+error.message+' — проверьте, что выполнили inkly_gallery.sql в Supabase.'}; return render(); }
-  inklyWorks.unshift(data);
-  flash={type:'ok',text:'Работа добавлена в галерею.'};
-  render();
-}
-async function deleteInklyWork(id){
-  if(!me || me.guest || !confirm('Удалить эту работу из галереи?')) return;
-  const {error}=await sb.from('inkly_gallery').delete().eq('id',id).eq('author_id',me.id);
-  if(error) flash={type:'err',text:error.message};
-  else { inklyWorks=inklyWorks.filter(w=>w.id!==id); flash={type:'ok',text:'Работа удалена.'}; }
   render();
 }
 
